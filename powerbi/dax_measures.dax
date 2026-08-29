@@ -1,0 +1,140 @@
+// =========================================================
+// POWER BI DAX MEASURES FILE
+// SkillGlobe Customer & Sales Analytics Platform
+// =========================================================
+
+// --- 1. CORE EXECUTIVE SALES MEASURES ---
+
+Total Revenue = 
+SUM('fact_transactions'[amount])
+
+Total Transactions = 
+COUNTROWS('fact_transactions')
+
+Average Order Value (AOV) = 
+DIVIDE([Total Revenue], [Total Transactions], 0)
+
+Total Leads = 
+COUNTROWS('fact_leads')
+
+Total Qualified Leads = 
+CALCULATE(
+    COUNTROWS('fact_leads'),
+    'fact_leads'[funnel_stage] IN { "Qualified", "Demo Booked", "Demo Completed", "Follow-up", "Negotiation", "Converted" }
+)
+
+Total Converted Customers = 
+CALCULATE(
+    COUNTROWS('fact_leads'),
+    'fact_leads'[conversion_status] = 1
+)
+
+Lead Conversion Rate % = 
+DIVIDE([Total Converted Customers], [Total Leads], 0) * 100
+
+Qualification Rate % = 
+DIVIDE([Total Qualified Leads], [Total Leads], 0) * 100
+
+Revenue Per Lead (RPL) = 
+DIVIDE([Total Revenue], [Total Leads], 0)
+
+// --- 2. CUSTOMER & RETENTION MEASURES ---
+
+Total Unique Customers = 
+DISTINCTCOUNT('dim_customers'[customer_id])
+
+Average Customer LTV = 
+AVERAGE('dim_customers'[lifetime_value])
+
+Repeat Buyers Count = 
+CALCULATE(
+    COUNTROWS('dim_customers'),
+    'dim_customers'[total_orders] > 1
+)
+
+Repeat Purchase Rate % = 
+DIVIDE([Repeat Buyers Count], [Total Unique Customers], 0) * 100
+
+Active Customer Count = 
+CALCULATE(
+    COUNTROWS('dim_customers'),
+    'dim_customers'[retention_status] = "Active"
+)
+
+Churned Customer Count = 
+CALCULATE(
+    COUNTROWS('dim_customers'),
+    'dim_customers'[retention_status] = "Churned"
+)
+
+Customer Retention Rate % = 
+DIVIDE([Active Customer Count], [Total Unique Customers], 0) * 100
+
+// --- 3. TIME INTELLIGENCE & MOM / YOY MEASURES ---
+
+Prior Month Revenue = 
+CALCULATE(
+    [Total Revenue],
+    DATEADD('DimDate'[Date], -1, MONTH)
+)
+
+MoM Revenue Growth % = 
+VAR PrevRev = [Prior Month Revenue]
+RETURN
+IF(
+    ISBLANK(PrevRev) || PrevRev = 0,
+    BLANK(),
+    DIVIDE([Total Revenue] - PrevRev, PrevRev, 0) * 100
+)
+
+YoY Revenue Growth % = 
+VAR LastYearRev = CALCULATE([Total Revenue], SAMEPERIODLASTYEAR('DimDate'[Date]))
+RETURN
+IF(
+    ISBLANK(LastYearRev) || LastYearRev = 0,
+    BLANK(),
+    DIVIDE([Total Revenue] - LastYearRev, LastYearRev, 0) * 100
+)
+
+Rolling 3M Revenue = 
+CALCULATE(
+    [Total Revenue],
+    DATESINPERIOD('DimDate'[Date], MAX('DimDate'[Date]), -3, MONTH)
+)
+
+// --- 4. SALES REPRESENTATIVE RANKING & BENCHMARKING ---
+
+Rep Revenue Rank = 
+RANKX(
+    ALL('dim_sales_representatives'),
+    [Total Revenue],
+    ,
+    DESC,
+    Dense
+)
+
+Top 20% Rep Revenue Share % = 
+VAR TotalAllRepRev = CALCULATE([Total Revenue], ALL('dim_sales_representatives'))
+VAR TopRepsRev = 
+    CALCULATE(
+        [Total Revenue],
+        TOPN(
+            ROUNDUP(COUNTROWS('dim_sales_representatives') * 0.2, 0),
+            ALL('dim_sales_representatives'),
+            [Total Revenue],
+            DESC
+        )
+    )
+RETURN
+DIVIDE(TopRepsRev, TotalAllRepRev, 0) * 100
+
+// --- 5. DISCOUNT & PRICING METRICS ---
+
+Average Discount % = 
+AVERAGE('fact_transactions'[discount_pct]) * 100
+
+Discounted Transactions Count = 
+CALCULATE(
+    COUNTROWS('fact_transactions'),
+    'fact_transactions'[discount_pct] > 0
+)

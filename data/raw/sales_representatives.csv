@@ -1,0 +1,21 @@
+sales_rep_id,name,tier,skill_bonus,region
+REP-101,Sarah Jenkins,Top,0.08,North America
+REP-102,David Chen,Top,0.07,Asia-Pacific
+REP-103,Elena Rostova,Top,0.06,Europe
+REP-104,Tariq Al-Mansoor,Top,0.07,Middle East
+REP-105,Michael Brown,Mid,0.01,North America
+REP-106,Jessica Taylor,Mid,0.02,Europe
+REP-107,Rajesh Kumar,Mid,0.0,South Asia
+REP-108,Priya Sharma,Mid,0.03,South Asia
+REP-109,James Wilson,Mid,0.01,North America
+REP-110,Emma Watson,Mid,0.02,Europe
+REP-111,Carlos Gomez,Mid,-0.01,North America
+REP-112,Fatima Hassan,Mid,0.02,Middle East
+REP-113,Liam Davies,Junior,-0.04,Europe
+REP-114,Noah Miller,Junior,-0.05,North America
+REP-115,Ananya Patel,Junior,-0.03,South Asia
+REP-116,Sophia Zhang,Junior,-0.04,Asia-Pacific
+REP-117,Lucas Santos,Junior,-0.05,North America
+REP-118,Chloe Martin,Junior,-0.03,Europe
+REP-119,Omar Farooq,Mid,0.01,Middle East
+REP-120,Oliver White,Junior,-0.04,Asia-Pacific

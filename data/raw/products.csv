@@ -1,0 +1,8 @@
+course_id,course_name,category,base_price
+CRS-101,AI/ML Masterclass,Advanced Tech,1850
+CRS-102,Cloud & DevOps Architect,Infrastructure,1550
+CRS-103,Python for Finance & Analytics,Data Science,1350
+CRS-104,Full-Stack Web Development,Software Engineering,1250
+CRS-105,Data Analytics Bootcamp,Data Science,1100
+CRS-106,Java Microservices,Software Engineering,1000
+CRS-107,Mobile App Development,Software Engineering,900
